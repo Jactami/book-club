@@ -1,4 +1,3 @@
-import { supabase } from '@/db'
 import { authService } from '@/services/auth'
 import type { Profile } from '@/types'
 import type { Session } from '@supabase/supabase-js'
@@ -75,7 +74,7 @@ export const useAuthStore = defineStore('auth', () => {
     if (initialized.value) return
 
     // Init auth listener
-    supabase.auth.onAuthStateChange((_, sessionData) => {
+    authService().onAuthStateChange((_, sessionData) => {
       session.value = sessionData
 
       // Clean profile data if user is signed out

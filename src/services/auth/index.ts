@@ -1,4 +1,5 @@
 import { supabase } from '@/db'
+import type { Session } from '@supabase/supabase-js'
 
 export function authService() {
   // Sign-In with credentials
@@ -27,10 +28,16 @@ export function authService() {
     return data
   }
 
+  // Auth state change listener wrapper
+  const onAuthStateChange = (callback: (event: string, session: Session | null) => void) => {
+    return supabase.auth.onAuthStateChange(callback)
+  }
+
   return {
     signIn,
     signOut,
     getSession,
     loadProfile,
+    onAuthStateChange,
   }
 }
