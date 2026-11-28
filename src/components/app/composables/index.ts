@@ -1,3 +1,4 @@
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { NavItem } from '../types'
 import { useAuthStore } from '@/stores/auth'
@@ -7,19 +8,18 @@ export function useNavItems() {
   const auth = useAuthStore()
   const { t } = useI18n()
 
-  // Empty routes for unauthenticated users for now
-  const navItems: NavItem[] = []
+  const navItems = computed<NavItem[]>(() => {
+    if (!auth.isAuthenticated) {
+      return []
+    }
 
-  // Add routes for authenticated users
-  if (auth.isAuthenticated) {
-    navItems.push(
+    return [
       {
         id: 'home',
         label: t('nav.home.title'),
         href: '/',
         icon: 'home',
       },
-
       {
         id: 'vote',
         label: t('nav.vote.title'),
@@ -32,8 +32,8 @@ export function useNavItems() {
         href: '/history',
         icon: 'history',
       },
-    )
-  }
+    ]
+  })
 
   return navItems
 }
