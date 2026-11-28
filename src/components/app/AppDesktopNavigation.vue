@@ -1,5 +1,5 @@
 <template>
-  <nav class="hidden items-center justify-center gap-x-1 sm:flex">
+  <nav v-if="navItems.length" class="hidden items-center justify-center gap-x-1 sm:flex">
     <RouterLink
       v-for="item in navItems"
       :key="item.id"

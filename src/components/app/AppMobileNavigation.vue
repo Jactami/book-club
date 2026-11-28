@@ -1,5 +1,8 @@
 <template>
-  <footer class="fixed bottom-0 z-50 w-full border-t border-border bg-surface sm:hidden">
+  <footer
+    v-if="navItems.length"
+    class="fixed bottom-0 z-50 w-full border-t border-border bg-surface sm:hidden"
+  >
     <nav class="flex gap-x-1 p-1.5">
       <RouterLink
         v-for="item in navItems"
