@@ -19,7 +19,7 @@ const router = useRouter()
 async function signOut() {
   try {
     await auth.signOut()
-    router.push({ path: '/' })
+    router.push({ name: 'login' })
   } catch (error) {
     // TODO: Error handling
     console.error(error)
