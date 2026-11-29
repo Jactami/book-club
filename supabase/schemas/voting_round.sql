@@ -17,3 +17,15 @@ CREATE TRIGGER handle_updated_at_voting_rounds
     FOR EACH ROW
     EXECUTE FUNCTION extensions.moddatetime(updated_at);
 
+-- RLS
+-- Users can read but not modify voting rounds
+ALTER TABLE public.voting_rounds ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON TABLE public.voting_rounds FROM anon, authenticated;
+
+GRANT SELECT ON TABLE public.voting_rounds TO authenticated;
+
+CREATE POLICY "voting_rounds.select" ON public.voting_rounds
+    FOR SELECT TO authenticated
+    USING (TRUE);
+

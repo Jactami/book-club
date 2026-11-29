@@ -1,18 +1,12 @@
 --
 -- https://supabase.com/docs/guides/auth/managing-user-data
 --
-CREATE TYPE public.user_role AS enum(
-    'user',
-    'admin'
-);
-
 CREATE TABLE public.profiles(
     id uuid PRIMARY KEY REFERENCES auth.users ON DELETE CASCADE,
     created_at timestamp with time zone DEFAULT now(),
     updated_at timestamp with time zone,
     first_name text CHECK (length(trim(first_name)) > 0),
-    last_name text CHECK (length(trim(last_name)) > 0),
-    user_role user_role NOT NULL DEFAULT 'user'
+    last_name text CHECK (length(trim(last_name)) > 0)
 );
 
 -- Moddatetime trigger
@@ -40,4 +34,28 @@ CREATE TRIGGER on_auth_user_created
     AFTER INSERT ON auth.users
     FOR EACH ROW
     EXECUTE PROCEDURE public.handle_new_user();
+
+-- RLS
+-- Users can read profiles, but only modify their own profile for now
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON TABLE public.profiles FROM anon, authenticated;
+
+GRANT SELECT, UPDATE, DELETE ON TABLE public.profiles TO authenticated;
+
+CREATE POLICY "profiles.select" ON public.profiles
+    FOR SELECT TO authenticated
+    USING (TRUE);
+
+CREATE POLICY "profiles.update" ON public.profiles
+    FOR UPDATE TO authenticated
+    USING ((
+        SELECT
+            auth.uid()) = id);
+
+CREATE POLICY "profiles.delete" ON public.profiles
+    FOR DELETE TO authenticated
+    USING ((
+        SELECT
+            auth.uid()) = id);
 

@@ -24,6 +24,11 @@ CREATE TABLE "public"."books" (
   CONSTRAINT "books_title_check" CHECK ((length(TRIM(BOTH FROM title)) > 0))
 );
 
+ALTER TABLE "public"."books"
+  ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON TABLE "public"."books" FROM "anon";
+
 CREATE TABLE "public"."history" (
   "id"         uuid                     NOT NULL DEFAULT gen_random_uuid(),
   "created_at" timestamp with time zone DEFAULT now(),
@@ -34,6 +39,11 @@ CREATE TABLE "public"."history" (
   CONSTRAINT "history_period_key" UNIQUE (period),
   CONSTRAINT "history_pkey" PRIMARY KEY (id)
 );
+
+ALTER TABLE "public"."history"
+  ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON TABLE "public"."history" FROM "anon";
 
 CREATE TABLE "public"."profiles" (
   "id"         uuid                     NOT NULL,
@@ -46,6 +56,11 @@ CREATE TABLE "public"."profiles" (
   CONSTRAINT "profiles_pkey" PRIMARY KEY (id)
 );
 
+ALTER TABLE "public"."profiles"
+  ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON TABLE "public"."profiles" FROM "anon";
+
 CREATE TABLE "public"."proposals" (
   "id"         uuid                     NOT NULL DEFAULT gen_random_uuid(),
   "created_at" timestamp with time zone DEFAULT now(),
@@ -56,6 +71,11 @@ CREATE TABLE "public"."proposals" (
   CONSTRAINT "proposals_pkey" PRIMARY KEY (id),
   CONSTRAINT "proposals_round_id_book_id_key" UNIQUE (round_id, book_id)
 );
+
+ALTER TABLE "public"."proposals"
+  ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON TABLE "public"."proposals" FROM "anon";
 
 CREATE TABLE "public"."votes" (
   "id"          uuid                     NOT NULL DEFAULT gen_random_uuid(),
@@ -69,6 +89,11 @@ CREATE TABLE "public"."votes" (
   CONSTRAINT "votes_user_id_proposal_id_key" UNIQUE (user_id, proposal_id)
 );
 
+ALTER TABLE "public"."votes"
+  ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON TABLE "public"."votes" FROM "anon";
+
 CREATE TABLE "public"."voting_rounds" (
   "id"         uuid                     NOT NULL DEFAULT gen_random_uuid(),
   "created_at" timestamp with time zone DEFAULT now(),
@@ -79,13 +104,10 @@ CREATE TABLE "public"."voting_rounds" (
   CONSTRAINT "voting_rounds_pkey" PRIMARY KEY (id)
 );
 
-CREATE TYPE "public"."user_role" AS ENUM (
-  'user',
-  'admin'
-);
+ALTER TABLE "public"."voting_rounds"
+  ENABLE ROW LEVEL SECURITY;
 
-ALTER TABLE "public"."profiles"
-  ADD COLUMN "user_role" public.user_role NOT NULL DEFAULT 'user'::public.user_role;
+REVOKE ALL ON TABLE "public"."voting_rounds" FROM "anon";
 
 CREATE OR REPLACE FUNCTION public.check_vote_own_proposal()
   RETURNS TRIGGER
@@ -184,6 +206,81 @@ CREATE TRIGGER handle_updated_at_voting_rounds
   FOR EACH ROW
   EXECUTE FUNCTION extensions.moddatetime('updated_at');
 
+CREATE POLICY "books.insert" ON "public"."books"
+  FOR INSERT
+  TO "authenticated"
+  WITH CHECK (true);
+
+CREATE POLICY "books.select" ON "public"."books"
+  FOR SELECT
+  TO "authenticated"
+  USING (true);
+
+CREATE POLICY "history.select" ON "public"."history"
+  FOR SELECT
+  TO "authenticated"
+  USING (true);
+
+CREATE POLICY "profiles.delete" ON "public"."profiles"
+  FOR DELETE
+  TO "authenticated"
+  USING ((( SELECT auth.uid() AS uid) = id));
+
+CREATE POLICY "profiles.select" ON "public"."profiles"
+  FOR SELECT
+  TO "authenticated"
+  USING (true);
+
+CREATE POLICY "profiles.update" ON "public"."profiles"
+  FOR UPDATE
+  TO "authenticated"
+  USING ((( SELECT auth.uid() AS uid) = id));
+
+CREATE POLICY "proposals.delete" ON "public"."proposals"
+  FOR DELETE
+  TO "authenticated"
+  USING ((( SELECT auth.uid() AS uid) = user_id));
+
+CREATE POLICY "proposals.insert" ON "public"."proposals"
+  FOR INSERT
+  TO "authenticated"
+  WITH CHECK (true);
+
+CREATE POLICY "proposals.select" ON "public"."proposals"
+  FOR SELECT
+  TO "authenticated"
+  USING (true);
+
+CREATE POLICY "proposals.update" ON "public"."proposals"
+  FOR UPDATE
+  TO "authenticated"
+  USING ((( SELECT auth.uid() AS uid) = user_id));
+
+CREATE POLICY "votes.delete" ON "public"."votes"
+  FOR DELETE
+  TO "authenticated"
+  USING ((( SELECT auth.uid() AS uid) = user_id));
+
+CREATE POLICY "votes.insert" ON "public"."votes"
+  FOR INSERT
+  TO "authenticated"
+  WITH CHECK (true);
+
+CREATE POLICY "votes.select" ON "public"."votes"
+  FOR SELECT
+  TO "authenticated"
+  USING (true);
+
+CREATE POLICY "votes.update" ON "public"."votes"
+  FOR UPDATE
+  TO "authenticated"
+  USING ((( SELECT auth.uid() AS uid) = user_id));
+
+CREATE POLICY "voting_rounds.select" ON "public"."voting_rounds"
+  FOR SELECT
+  TO "authenticated"
+  USING (true);
+
 COMMENT ON EXTENSION "moddatetime" IS 'functions for tracking last modification time';
 
 GRANT EXECUTE ON FUNCTION "public"."check_vote_own_proposal"() TO PUBLIC, "anon", "authenticated";
@@ -202,7 +299,9 @@ GRANT EXECUTE ON FUNCTION "public"."handle_new_user"() TO "postgres";
 
 GRANT EXECUTE ON FUNCTION "public"."handle_new_user"() TO "service_role";
 
-GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE "public"."books" TO "anon", "authenticated";
+REVOKE ALL ON TABLE "public"."books" FROM "authenticated";
+
+GRANT INSERT, SELECT ON TABLE "public"."books" TO "authenticated";
 
 REVOKE ALL ON TABLE "public"."books" FROM "postgres";
 
@@ -210,7 +309,9 @@ GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON
 
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE "public"."books" TO "service_role";
 
-GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE "public"."history" TO "anon", "authenticated";
+REVOKE ALL ON TABLE "public"."history" FROM "authenticated";
+
+GRANT SELECT ON TABLE "public"."history" TO "authenticated";
 
 REVOKE ALL ON TABLE "public"."history" FROM "postgres";
 
@@ -218,7 +319,9 @@ GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON
 
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE "public"."history" TO "service_role";
 
-GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE "public"."profiles" TO "anon", "authenticated";
+REVOKE ALL ON TABLE "public"."profiles" FROM "authenticated";
+
+GRANT DELETE, SELECT, UPDATE ON TABLE "public"."profiles" TO "authenticated";
 
 REVOKE ALL ON TABLE "public"."profiles" FROM "postgres";
 
@@ -226,7 +329,9 @@ GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON
 
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE "public"."profiles" TO "service_role";
 
-GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE "public"."proposals" TO "anon", "authenticated";
+REVOKE ALL ON TABLE "public"."proposals" FROM "authenticated";
+
+GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE "public"."proposals" TO "authenticated";
 
 REVOKE ALL ON TABLE "public"."proposals" FROM "postgres";
 
@@ -234,7 +339,9 @@ GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON
 
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE "public"."proposals" TO "service_role";
 
-GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE "public"."votes" TO "anon", "authenticated";
+REVOKE ALL ON TABLE "public"."votes" FROM "authenticated";
+
+GRANT DELETE, INSERT, SELECT, UPDATE ON TABLE "public"."votes" TO "authenticated";
 
 REVOKE ALL ON TABLE "public"."votes" FROM "postgres";
 
@@ -242,7 +349,9 @@ GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON
 
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE "public"."votes" TO "service_role";
 
-GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE "public"."voting_rounds" TO "anon", "authenticated";
+REVOKE ALL ON TABLE "public"."voting_rounds" FROM "authenticated";
+
+GRANT SELECT ON TABLE "public"."voting_rounds" TO "authenticated";
 
 REVOKE ALL ON TABLE "public"."voting_rounds" FROM "postgres";
 

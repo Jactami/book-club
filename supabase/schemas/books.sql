@@ -19,3 +19,19 @@ CREATE TRIGGER handle_updated_at_books
     FOR EACH ROW
     EXECUTE FUNCTION extensions.moddatetime(updated_at);
 
+-- RLS
+-- Users can insert and select books, but cannot update or delete them for now
+ALTER TABLE public.books ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON TABLE public.books FROM anon, authenticated;
+
+GRANT SELECT, INSERT ON TABLE public.books TO authenticated;
+
+CREATE POLICY "books.select" ON public.books
+    FOR SELECT TO authenticated
+    USING (TRUE);
+
+CREATE POLICY "books.insert" ON public.books
+    FOR INSERT TO authenticated
+    WITH CHECK (TRUE);
+

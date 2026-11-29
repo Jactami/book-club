@@ -40,3 +40,31 @@ CREATE TRIGGER before_insert_vote_own_proposal
     FOR EACH ROW
     EXECUTE PROCEDURE public.check_vote_own_proposal();
 
+-- RLS
+-- Users can insert and select votes, but can only modify own votes
+ALTER TABLE public.votes ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON TABLE public.votes FROM anon, authenticated;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.votes TO authenticated;
+
+CREATE POLICY "votes.select" ON public.votes
+    FOR SELECT TO authenticated
+    USING (TRUE);
+
+CREATE POLICY "votes.insert" ON public.votes
+    FOR INSERT TO authenticated
+    WITH CHECK (TRUE);
+
+CREATE POLICY "votes.update" ON public.votes
+    FOR UPDATE TO authenticated
+    USING ((
+        SELECT
+            auth.uid()) = user_id);
+
+CREATE POLICY "votes.delete" ON public.votes
+    FOR DELETE TO authenticated
+    USING ((
+        SELECT
+            auth.uid()) = user_id);
+
