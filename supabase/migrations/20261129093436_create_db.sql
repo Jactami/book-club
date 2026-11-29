@@ -109,26 +109,6 @@ ALTER TABLE "public"."voting_rounds"
 
 REVOKE ALL ON TABLE "public"."voting_rounds" FROM "anon";
 
-CREATE OR REPLACE FUNCTION public.check_vote_own_proposal()
-  RETURNS TRIGGER
-  LANGUAGE plpgsql
-  SECURITY DEFINER
-  SET search_path TO 'public'
-  AS $function$
-BEGIN
-    IF(NEW.user_id =(
-        SELECT
-            user_id
-        FROM
-            public.proposals
-        WHERE
-            id = NEW.proposal_id)) THEN
-        RAISE EXCEPTION 'User cannot vote for own proposal';
-    END IF;
-    RETURN new;
-END;
-$function$;
-
 CREATE OR REPLACE FUNCTION public.handle_new_user()
   RETURNS TRIGGER
   LANGUAGE plpgsql
@@ -141,6 +121,8 @@ BEGIN
     RETURN new;
 END;
 $function$;
+
+REVOKE ALL ON FUNCTION "public"."handle_new_user"() FROM PUBLIC, "anon", "authenticated";
 
 ALTER TABLE "public"."history"
   ADD CONSTRAINT "history_book_id_fkey" FOREIGN KEY (book_id) REFERENCES public.books(id) ON DELETE CASCADE;
@@ -191,11 +173,6 @@ CREATE TRIGGER handle_updated_at_proposals
   FOR EACH ROW
   EXECUTE FUNCTION extensions.moddatetime('updated_at');
 
-CREATE TRIGGER before_insert_vote_own_proposal
-  BEFORE INSERT ON public.votes
-  FOR EACH ROW
-  EXECUTE FUNCTION public.check_vote_own_proposal();
-
 CREATE TRIGGER handle_updated_at_votes
   BEFORE UPDATE ON public.votes
   FOR EACH ROW
@@ -244,7 +221,7 @@ CREATE POLICY "proposals.delete" ON "public"."proposals"
 CREATE POLICY "proposals.insert" ON "public"."proposals"
   FOR INSERT
   TO "authenticated"
-  WITH CHECK (true);
+  WITH CHECK ((( SELECT auth.uid() AS uid) = user_id));
 
 CREATE POLICY "proposals.select" ON "public"."proposals"
   FOR SELECT
@@ -264,17 +241,22 @@ CREATE POLICY "votes.delete" ON "public"."votes"
 CREATE POLICY "votes.insert" ON "public"."votes"
   FOR INSERT
   TO "authenticated"
-  WITH CHECK (true);
+  WITH CHECK (((user_id = ( SELECT auth.uid() AS uid)) AND (NOT (EXISTS ( SELECT 1
+   FROM public.proposals p
+  WHERE ((p.id = votes.proposal_id) AND (p.user_id = ( SELECT auth.uid() AS uid))))))));
 
 CREATE POLICY "votes.select" ON "public"."votes"
   FOR SELECT
   TO "authenticated"
-  USING (true);
+  USING ((( SELECT auth.uid() AS uid) = user_id));
 
 CREATE POLICY "votes.update" ON "public"."votes"
   FOR UPDATE
   TO "authenticated"
-  USING ((( SELECT auth.uid() AS uid) = user_id));
+  USING ((user_id = ( SELECT auth.uid() AS uid)))
+  WITH CHECK (((user_id = ( SELECT auth.uid() AS uid)) AND (NOT (EXISTS ( SELECT 1
+   FROM public.proposals p
+  WHERE ((p.id = votes.proposal_id) AND (p.user_id = ( SELECT auth.uid() AS uid))))))));
 
 CREATE POLICY "voting_rounds.select" ON "public"."voting_rounds"
   FOR SELECT
@@ -282,16 +264,6 @@ CREATE POLICY "voting_rounds.select" ON "public"."voting_rounds"
   USING (true);
 
 COMMENT ON EXTENSION "moddatetime" IS 'functions for tracking last modification time';
-
-GRANT EXECUTE ON FUNCTION "public"."check_vote_own_proposal"() TO PUBLIC, "anon", "authenticated";
-
-REVOKE ALL ON FUNCTION "public"."check_vote_own_proposal"() FROM "postgres";
-
-GRANT EXECUTE ON FUNCTION "public"."check_vote_own_proposal"() TO "postgres";
-
-GRANT EXECUTE ON FUNCTION "public"."check_vote_own_proposal"() TO "service_role";
-
-GRANT EXECUTE ON FUNCTION "public"."handle_new_user"() TO PUBLIC, "anon", "authenticated";
 
 REVOKE ALL ON FUNCTION "public"."handle_new_user"() FROM "postgres";
 

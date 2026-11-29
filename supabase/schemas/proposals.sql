@@ -29,7 +29,9 @@ CREATE POLICY "proposals.select" ON public.proposals
 
 CREATE POLICY "proposals.insert" ON public.proposals
     FOR INSERT TO authenticated
-    WITH CHECK (TRUE);
+    WITH CHECK ((
+        SELECT
+            auth.uid()) = user_id);
 
 CREATE POLICY "proposals.update" ON public.proposals
     FOR UPDATE TO authenticated
