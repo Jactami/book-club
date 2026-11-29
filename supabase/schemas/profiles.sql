@@ -29,6 +29,8 @@ BEGIN
 END;
 $$;
 
+REVOKE EXECUTE ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated;
+
 -- Trigger the function every time a user is created
 CREATE TRIGGER on_auth_user_created
     AFTER INSERT ON auth.users
