@@ -43,31 +43,24 @@
 import UiCard from '@/components/ui/UiCard.vue'
 import UiHeading from '@/components/ui/UiHeading.vue'
 import VoteCard from '@/components/vote/VoteCard.vue'
-import { useDb } from '@/composables/db'
 import { useLogger } from '@/composables/log'
 import { useBookService } from '@/composables/services/book'
+import { dbService } from '@/services/db'
 import type { VoteResult } from '@/types'
-import { onMounted, ref } from 'vue'
+import { useAsyncState } from '@vueuse/core'
+import { ref } from 'vue'
 
-const db = useDb()
 const logger = useLogger('VoteView.vue')
 
 const voting = ref<VoteResult>()
 
-async function fetchActiveVoting() {
-  const { data } = await db.getActiveVoting()
-  if (data) {
-    voting.value = data
-  }
-}
+useAsyncState(dbService().getActiveVoting, null, {
+  onSuccess: (data) => console.log('Active voting fetched', data),
+})
 
 function handleVote(proposalId: string, points: number) {
   logger.info(`Voted with ${points} points for proposal ${proposalId}`)
 }
-
-onMounted(() => {
-  fetchActiveVoting()
-})
 
 const bookTitle = ref('')
 const bookAuthor = ref('')

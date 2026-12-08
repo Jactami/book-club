@@ -31,19 +31,18 @@
 <script setup lang="ts">
 import BookCard from '@/components/book/BookCard.vue'
 import UiHeading from '@/components/ui/UiHeading.vue'
-import { useDb } from '@/composables/db'
-import type { BookHistory } from '@/types'
-import { computed, onMounted, ref } from 'vue'
+import { dbService } from '@/services/db'
+import { useAsyncState } from '@vueuse/core'
+import { computed, ref } from 'vue'
 
-const db = useDb()
-
-const history = ref<BookHistory>()
 const selectedYear = ref<number | null>(null)
 
-const selectedHistory = computed(() => {
-  if (!selectedYear.value) return history.value
+const history = useAsyncState(dbService().getHistory, null)
 
-  return history.value?.filter((item) => {
+const selectedHistory = computed(() => {
+  if (!selectedYear.value) return history.state.value
+
+  return history.state.value?.filter((item) => {
     const year = new Date(item.period).getFullYear()
     return year === selectedYear.value
   })
@@ -51,24 +50,13 @@ const selectedHistory = computed(() => {
 
 const years = computed(() => {
   const yearSet = new Set<number>()
-  history.value?.forEach((item) => {
+  history.state.value?.forEach((item) => {
     const year = new Date(item.period).getFullYear()
     yearSet.add(year)
   })
 
   return Array.from(yearSet).sort((yearA, yearB) => yearB - yearA)
 })
-
-onMounted(() => {
-  fetchHistory()
-})
-
-async function fetchHistory() {
-  const { data } = await db.getHistory()
-  if (data) {
-    history.value = data
-  }
-}
 
 function selectYear(year: number) {
   selectedYear.value = selectedYear.value === year ? null : year
