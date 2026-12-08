@@ -1,5 +1,5 @@
 <template>
-  <form class="space-y-6" :actions="false" @submit.prevent="handleSignIn">
+  <form class="space-y-4" :actions="false" @submit.prevent="handleSignIn">
     <InputField
       id="email"
       v-model="email"
@@ -23,7 +23,7 @@
     >
     </InputField>
 
-    <div class="flex justify-center">
+    <div class="flex justify-center pt-2">
       <UiButton type="submit" class="w-full">
         {{ t('auth.signIn') }}
       </UiButton>
