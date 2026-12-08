@@ -1,8 +1,8 @@
 -- Users
 INSERT INTO auth.users(instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, recovery_sent_at, last_sign_in_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, email_change, email_change_token_new, recovery_token)
 VALUES
-    ('00000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'john@doe.com', crypt('password', gen_salt('bf')), CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, '{"provider":"email","providers":["email"]}', '{"first_name": "John", "last_name": "Doe"}', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, '', '', '', ''),
-('00000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-000000000001', 'authenticated', 'authenticated', 'max@mustermann.com', crypt('password', gen_salt('bf')), CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, '{"provider":"email","providers":["email"]}', '{"first_name": "Max", "last_name": "Mustermann"}', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, '', '', '', '');
+    ('00000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'john@doe.com', crypt('password', gen_salt('bf')), CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, '{"provider":"email","providers":["email"]}', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, '', '', '', ''),
+('00000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-000000000001', 'authenticated', 'authenticated', 'max@mustermann.com', crypt('password', gen_salt('bf')), CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, '{"provider":"email","providers":["email"]}', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, '', '', '', '');
 
 INSERT INTO auth.identities(id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)(
     SELECT
@@ -16,6 +16,26 @@ INSERT INTO auth.identities(id, user_id, provider_id, identity_data, provider, l
         CURRENT_TIMESTAMP
     FROM
         auth.users);
+
+UPDATE
+    public.profiles
+SET
+    first_name = CASE id
+    WHEN '00000000-0000-0000-0000-000000000000' THEN
+        'John'
+    WHEN '00000000-0000-0000-0000-000000000001' THEN
+        'Max'
+    ELSE
+        first_name
+    END,
+    last_name = CASE id
+    WHEN '00000000-0000-0000-0000-000000000000' THEN
+        'Doe'
+    WHEN '00000000-0000-0000-0000-000000000001' THEN
+        'Mustermann'
+    ELSE
+        last_name
+    END;
 
 -- Books
 INSERT INTO public.books(id, title, authors, isbn_10, isbn_13, page_count, publication_year, cover_url)
