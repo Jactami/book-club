@@ -39,9 +39,12 @@ const routes: RouteRecordRaw[] = [
     path: '/login',
     name: 'login',
     component: () => import('../views/SignInView.vue'),
-    meta: {
-      public: true,
-    },
+  },
+  // SIGN UP
+  {
+    path: '/signup',
+    name: 'signup',
+    component: () => import('../views/SignUpView.vue'),
   },
   // NOT FOUND
   {
@@ -62,14 +65,19 @@ router.beforeEach(async (to) => {
   const auth = useAuthStore()
   await auth.init()
 
-  // Redirect to login if user is not authenticated
-  if (!to.meta?.public && !auth.isAuthenticated) {
-    return `/login?redirect=${to.path}`
+  // Redirect unauthenticated users to login
+  if (!auth.isAuthenticated && to.name !== 'login') {
+    return { name: 'login', query: { redirect: to.fullPath } }
   }
 
-  // Redirect to home if user is authenticated and accesses login
-  if (to.name === 'login' && auth.isAuthenticated) {
-    return '/'
+  // Redirect unverified users to signup
+  if (auth.isAuthenticated && !auth.isVerified && to.name !== 'signup') {
+    return { name: 'signup' }
+  }
+
+  // Redirect authenticated users with completed profiles away from auth pages
+  if (auth.isAuthenticated && auth.isVerified && (to.name === 'login' || to.name === 'signup')) {
+    return { name: 'home' }
   }
 
   // Otherwise, route to destination
