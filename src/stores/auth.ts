@@ -1,4 +1,5 @@
 import { authService } from '@/services/auth'
+import { dbService } from '@/services/db'
 import type { Profile } from '@/types'
 import type { Session } from '@supabase/supabase-js'
 import { defineStore } from 'pinia'
@@ -68,7 +69,7 @@ export const useAuthStore = defineStore('auth', () => {
       await authService().updateUser({ password })
 
       // Set profile data
-      profile.value = await authService().updateProfile(user.value?.id, { firstName, lastName })
+      profile.value = await dbService().updateProfile(user.value?.id, { firstName, lastName })
     } catch (err) {
       error.value = err instanceof Error ? err.message : String(err)
       throw err
@@ -82,7 +83,7 @@ export const useAuthStore = defineStore('auth', () => {
     error.value = null
 
     try {
-      const data = await authService().loadProfile(userId)
+      const data = await dbService().loadProfile(userId)
 
       if (user.value?.id === userId) profile.value = data
     } catch (err) {

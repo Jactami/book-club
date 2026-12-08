@@ -32,29 +32,6 @@ export function authService() {
     return data
   }
 
-  // Update user profile
-  const updateProfile = async (id: string, updates: { firstName?: string; lastName?: string }) => {
-    const { data, error } = await supabase
-      .from('profiles')
-      .update({
-        first_name: updates.firstName,
-        last_name: updates.lastName,
-      })
-      .eq('id', id)
-      .select()
-      .single()
-
-    if (error) throw error
-    return data
-  }
-
-  // Load user profile
-  const loadProfile = async (userId: string) => {
-    const { data, error } = await supabase.from('profiles').select().eq('id', userId).maybeSingle()
-    if (error) throw error
-    return data
-  }
-
   // Auth state change listener wrapper
   const onAuthStateChange = (callback: (event: string, session: Session | null) => void) => {
     return supabase.auth.onAuthStateChange(callback)
@@ -65,8 +42,6 @@ export function authService() {
     signOut,
     getSession,
     updateUser,
-    updateProfile,
-    loadProfile,
     onAuthStateChange,
   }
 }
