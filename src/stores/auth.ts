@@ -15,9 +15,12 @@ export const useAuthStore = defineStore('auth', () => {
 
   // Getters
   const isAuthenticated = computed(() => !!user.value)
+  // TODO: Check if signup is done; might add a 'completed' field to profile table in future (use name for now)
+  const isVerified = computed(() => !!firstName.value && !!lastName.value)
   const user = computed(() => session.value?.user ?? null)
-  const firstName = computed(() => profile.value?.first_name)
-  const lastName = computed(() => profile.value?.last_name)
+  const firstName = computed(() => profile.value?.first_name?.trim())
+  const lastName = computed(() => profile.value?.last_name?.trim())
+  const fullName = computed(() => (profile.value ? `${firstName.value} ${lastName.value}` : null))
   const initials = computed(() =>
     profile.value ? `${firstName.value?.[0]}${lastName.value?.[0]}` : null,
   )
@@ -46,6 +49,26 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       await authService().signOut()
       // Listener will clean session and profile data
+    } catch (err) {
+      error.value = err instanceof Error ? err.message : String(err)
+      throw err
+    } finally {
+      loading.value = false
+    }
+  }
+
+  const signUp = async (password: string, firstName: string, lastName: string) => {
+    if (!user.value) throw new Error('User is not authenticated.')
+
+    loading.value = true
+    error.value = null
+
+    try {
+      // Set password (email is already set because sign up is invite only)
+      await authService().updateUser({ password })
+
+      // Set profile data
+      profile.value = await authService().updateProfile(user.value?.id, { firstName, lastName })
     } catch (err) {
       error.value = err instanceof Error ? err.message : String(err)
       throw err
@@ -114,11 +137,14 @@ export const useAuthStore = defineStore('auth', () => {
     loading,
     error,
     isAuthenticated,
+    isVerified,
     firstName,
     lastName,
+    fullName,
     initials,
     init,
     signIn,
     signOut,
+    signUp,
   }
 })

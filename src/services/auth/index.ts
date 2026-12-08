@@ -21,6 +21,33 @@ export function authService() {
     return data.session
   }
 
+  // Update user credentials
+  const updateUser = async (updates: { email?: string; password?: string }) => {
+    const { data, error } = await supabase.auth.updateUser({
+      email: updates.email,
+      password: updates.password,
+    })
+
+    if (error) throw error
+    return data
+  }
+
+  // Update user profile
+  const updateProfile = async (id: string, updates: { firstName?: string; lastName?: string }) => {
+    const { data, error } = await supabase
+      .from('profiles')
+      .update({
+        first_name: updates.firstName,
+        last_name: updates.lastName,
+      })
+      .eq('id', id)
+      .select()
+      .single()
+
+    if (error) throw error
+    return data
+  }
+
   // Load user profile
   const loadProfile = async (userId: string) => {
     const { data, error } = await supabase.from('profiles').select().eq('id', userId).maybeSingle()
@@ -37,6 +64,8 @@ export function authService() {
     signIn,
     signOut,
     getSession,
+    updateUser,
+    updateProfile,
     loadProfile,
     onAuthStateChange,
   }
