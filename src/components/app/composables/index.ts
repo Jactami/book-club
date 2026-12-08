@@ -9,7 +9,7 @@ export function useNavItems() {
   const { t } = useI18n()
 
   const navItems = computed<NavItem[]>(() => {
-    if (!auth.isAuthenticated) {
+    if (!auth.isAuthenticated || !auth.isVerified) {
       return []
     }
 

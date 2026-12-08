@@ -12,7 +12,7 @@
       <AppDesktopNavigation class="ml-auto" />
 
       <!-- User Avatar -->
-      <UserAvatar v-if="auth.isAuthenticated" />
+      <UserAvatar v-if="auth.isAuthenticated && auth.isVerified" />
       <!-- TODO: Sign In Link -->
       <RouterLink v-else to="/login">
         {{ t('auth.signIn') }}

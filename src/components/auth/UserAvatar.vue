@@ -1,6 +1,6 @@
 <template>
   <button
-    v-if="auth.isAuthenticated"
+    v-if="auth.isAuthenticated && auth.isVerified"
     class="flex aspect-square h-full items-center justify-center rounded-full bg-primary p-2 text-on-primary"
     @click="signOut"
   >
