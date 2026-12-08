@@ -24,7 +24,7 @@ interface HeadingProps {
   position?: 'left' | 'center'
 }
 
-withDefaults(defineProps<HeadingProps>(), {
+const props = withDefaults(defineProps<HeadingProps>(), {
   position: 'left',
 })
 
@@ -32,6 +32,6 @@ const { t } = useI18n()
 const route = useRoute()
 
 // Compute heading based on current route
-const title = computed(() => t(`nav.${route.name?.toString()}.title`))
-const subtitle = computed(() => t(`nav.${route.name?.toString()}.subtitle`))
+const title = computed(() => props.title || t(`nav.${route.name?.toString()}.title`))
+const subtitle = computed(() => props.subtitle || t(`nav.${route.name?.toString()}.subtitle`))
 </script>

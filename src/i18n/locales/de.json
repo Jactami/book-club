@@ -12,12 +12,16 @@
             "subtitle": "Willkommen zu unserem Buch-Club"
         },
         "login": {
-            "title": "Willkommen zurück!",
-            "subtitle": "Melde dich an, um fortzufahren"
+            "title": "Anmelden",
+            "subtitle": "Willkommen zurück! Melde dich an, um fortzufahren"
         },
         "playground": {
             "title": "Playground",
             "subtitle": "Neue Funktionen ausprobieren und testen"
+        },
+        "signup": {
+            "title": "Registierieren",
+            "subtitle": "Willkommen! Erstelle ein Konto, um fortzufahren"
         },
         "vote": {
             "title": "Abstimmung",
@@ -26,8 +30,12 @@
     },
     "auth": {
         "email": "E-Mail",
+        "firstName": "Vorname",
+        "lastName": "Nachname",
         "password": "Passwort",
+        "passwordConfirm": "Passwort bestätigen",
         "signIn": "Anmelden",
-        "signOut": "Abmelden"
+        "signOut": "Abmelden",
+        "signUp": "Registrieren"
     }
 }
