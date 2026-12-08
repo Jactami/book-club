@@ -5,7 +5,7 @@
     <div class="order-last flex flex-col gap-2 sm:order-first sm:col-span-2">
       <!-- Book proposals -->
       <VoteCard
-        v-for="proposal in voting?.proposals"
+        v-for="proposal in voting.state.value?.proposals"
         :key="proposal.id"
         :book="proposal.books"
         :votes="proposal.votes"
@@ -46,15 +46,12 @@ import VoteCard from '@/components/vote/VoteCard.vue'
 import { useLogger } from '@/composables/log'
 import { useBookService } from '@/composables/services/book'
 import { dbService } from '@/services/db'
-import type { VoteResult } from '@/types'
 import { useAsyncState } from '@vueuse/core'
 import { ref } from 'vue'
 
 const logger = useLogger('VoteView.vue')
 
-const voting = ref<VoteResult>()
-
-useAsyncState(dbService().getActiveVoting, null, {
+const voting = useAsyncState(dbService().getActiveVoting, null, {
   onSuccess: (data) => console.log('Active voting fetched', data),
 })
 
