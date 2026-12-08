@@ -116,8 +116,8 @@ CREATE OR REPLACE FUNCTION public.handle_new_user()
   SET search_path TO ''
   AS $function$
 BEGIN
-    INSERT INTO public.profiles(id, first_name, last_name)
-        VALUES(NEW.id, NEW.raw_user_meta_data ->> 'first_name', NEW.raw_user_meta_data ->> 'last_name');
+    INSERT INTO public.profiles(id)
+        VALUES(NEW.id);
     RETURN new;
 END;
 $function$;
